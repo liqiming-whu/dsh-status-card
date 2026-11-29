@@ -76,6 +76,16 @@ export function localizeDefaultTitle(value: string, locale: Locale): string {
   return value === 'AI 状态' || value === 'AI Status' ? defaultCardTitle(locale) : value
 }
 
+export const MAX_CARD_TITLE_LENGTH = 80
+
+export function normalizeCardTitle(value: string): string {
+  return value.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_CARD_TITLE_LENGTH).trimEnd()
+}
+
+export function resolveCardTitle(value: string, locale: Locale): string {
+  return localizeDefaultTitle(normalizeCardTitle(value) || defaultCardTitle(locale), locale)
+}
+
 export function createBootstrapSpec(cardTitle: string, locale: Locale = 'zh'): GenuiSpec {
   return {
     title: cardTitle,
@@ -253,6 +263,45 @@ export function parseCustomTemplate(raw: string, cardTitle: string, locale: Loca
   if (!Array.isArray(record.items) || record.items.length === 0) {
     throw new Error(locale === 'zh' ? '自定义模板必须包含非空 items 数组' : 'The custom template must contain a non-empty items array')
   }
+  if (record.panel === true || record.append === true) {
+    throw new Error(locale === 'zh' ? '状态卡片必须内联显示，不能使用 panel 或 append 模式' : 'Status cards must render inline, not in panel or append mode')
+  }
+  if (record.gap != null && (typeof record.gap !== 'number' || !Number.isFinite(record.gap) || record.gap < 0)) {
+    throw new Error(locale === 'zh' ? '根节点 gap 必须是非负数字' : 'Root gap must be a non-negative number')
+  }
+  const requireArray = (value: unknown, path: string): unknown[] => {
+    if (Array.isArray(value)) return value
+    throw new Error(locale === 'zh' ? `${path} 必须是数组` : `${path} must be an array`)
+  }
+  let count = 0
+  const visit = (items: unknown[], path: string, depth: number): void => {
+    for (const [index, item] of items.entries()) {
+      const location = `${path}[${index}]`
+      if (++count > 200 || depth > 8) {
+        throw new Error(locale === 'zh' ? `${location}：模板最多 200 个组件，嵌套不超过 8 层` : `${location}: templates support at most 200 components and 8 levels of nesting`)
+      }
+      const node = item as Record<string, unknown> | null
+      if (!node || typeof node !== 'object' || Array.isArray(node) || typeof node.type !== 'string' || !node.type.trim()) {
+        throw new Error(locale === 'zh' ? `${location}：组件必须是带有 type 的对象` : `${location}: each component must be an object with a type`)
+      }
+      // Only component containers use their items as nodes. List items, for
+      // example, are data. GenUI still owns the full component schema.
+      if (['card', 'row', 'col', 'grid'].includes(node.type)) {
+        const childPath = `${location}.items`
+        visit(requireArray(node.items, childPath), childPath, depth + 1)
+      } else if (node.type === 'tabs') {
+        const tabs = requireArray(node.tabs, `${location}.tabs`)
+        for (const [tabIndex, tab] of tabs.entries()) {
+          const tabPath = `${location}.tabs[${tabIndex}]`
+          if (!tab || typeof tab !== 'object' || Array.isArray(tab)) {
+            throw new Error(locale === 'zh' ? `${tabPath} 必须是对象` : `${tabPath} must be an object`)
+          }
+          visit(requireArray((tab as Record<string, unknown>).items, `${tabPath}.items`), `${tabPath}.items`, depth + 1)
+        }
+      }
+    }
+  }
+  visit(record.items, 'items', 1)
   return { ...record, title: cardTitle, items: record.items } as GenuiSpec
 }
 

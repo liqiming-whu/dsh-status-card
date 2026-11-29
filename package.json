@@ -1,6 +1,6 @@
 {
   "name": "dsh-status-card",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Inject a configurable dsh-ui status card instruction before every DSH agent reply",
   "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "genui", "status-card"],
   "repository": { "type": "git", "url": "git+https://github.com/liqiming-whu/dsh-status-card.git" },
@@ -32,7 +32,7 @@
     "images": "node scripts/generate-card-images.mjs",
     "check": "tsc --noEmit && pnpm run build && node test/injection.test.mjs && node test/loader-settings.test.mjs && node test/settings.test.mjs && node test/templates.test.mjs",
     "test": "pnpm run build && node test/injection.test.mjs && node test/loader-settings.test.mjs && node test/settings.test.mjs && node test/templates.test.mjs",
-    "prepare": "pnpm run build"
+    "prepack": "pnpm run build"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.0.4",

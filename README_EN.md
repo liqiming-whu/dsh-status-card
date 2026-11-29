@@ -16,7 +16,7 @@
 - Includes six templates: A Soft Vitality, B Minimal Focus, C Professional Work, D Neural Deck, E Warm Companion, and F Developer Runtime.
 - Supports enable/disable, custom titles, and custom GenUI JSON templates.
 - Provides a live settings preview and custom-template validation.
-- Automatically detects the browser's preferred language: languages beginning with `zh` use Chinese for settings, built-in templates, and system-prompt injection; all other languages use English.
+- The settings interface follows the browser's preferred language (Chinese or English); the card language is configured independently.
 - Limits custom templates to 64 KiB and requires a non-empty `items` array.
 
 ## Six template previews
@@ -44,7 +44,7 @@ Preview values are layout examples, not measured telemetry. Preset IDs A–F, th
 
 ## Requirements
 
-- A DSH 0.2.x runtime whose relevant `@deepseek-ai/dsh-*` packages satisfy `>=0.2.0-rc.2 <0.3.0-0` (including `0.2.0-rc.2` and `0.2.1-rc.2`). This is v0.3.2's declared dependency range; see the validation limits below.
+- A DSH 0.2.x runtime whose relevant `@deepseek-ai/dsh-*` packages satisfy `>=0.2.0-rc.2 <0.3.0-0` (including `0.2.0-rc.2` and `0.2.1-rc.2`). This is the plugin's declared dependency range; see the validation limits below.
 - Node.js satisfying `^22.19.0 || >=24.0.0` and `pnpm` satisfying `>=11.7.0 <12` available on `PATH` (the project specifies `pnpm@11.19.0`).
 - A runtime-compatible version of `@changfenhuang/dsh-genui` separately installed and enabled in the profile you actually run (`web` for `dsh web`, `desktop` for the desktop app). Its source repository is [omdsh-dev/dsh-genui](https://github.com/omdsh-dev/dsh-genui); its package name in the **dsh-market plugin marketplace** is `@changfenhuang/dsh-genui`. The previously recorded local version **0.11.3** is historical installation information, not evidence of validation across all DSH 0.2.x hosts.
 
@@ -54,7 +54,7 @@ This plugin's `dsh.client.inject` declares `@changfenhuang/dsh-genui`, `@deepsee
 
 ## Compatibility and release status
 
-The current recommended version is the published **v0.3.2**: [Release v0.3.2](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.2), published on 2026-10-20, provides `dsh-status-card-0.3.2.tgz`. This Release does not provide a `dsh-status-card.tgz` alias; use the versioned asset.
+The recommended version is **v0.3.4**: [Release v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4) provides `dsh-status-card-0.3.4.tgz` and fixes how card language, titles, and custom templates are saved.
 
 - **Declared dependencies**: relevant DSH peerDependencies now use `>=0.2.0-rc.2 <0.3.0-0`, and the removed `@deepseek-ai/dsh-client-ui-slots` peerDependency has been dropped. Other peer requirements remain `@deepseek-ai/cordis ~4.0.4`, `@deepseek-ai/schemastery ~3.18.4`, and `react ^18.0.0 || ^19.0.0`; see [package.json](./package.json) for the full configuration.
 - **Local validation**: the Release notes record passing TypeScript checks and all local tests against DSH **0.2.1-rc.2** devDependencies. The earlier v0.3.1 local migration targeted **0.2.0-rc.2**.
@@ -64,7 +64,7 @@ The current version continues to use Config fields and ConfigForms rather than t
 
 ## Historical fix (v0.3.1): read-only settings page
 
-The following issues were fixed in v0.3.1, and v0.3.2 retains those fixes. This is historical context, not a list of known issues in the latest version.
+The following issues were fixed in v0.3.1, and later releases retain those fixes. This is historical context, not a list of known issues in the latest version.
 
 - **Symptom**: after installation, the "Enable reply status card" checkbox and the template dropdown in the settings page were all greyed out and could not be operated.
 - **Root cause**: `customTemplate` previously used `z.transform`. DSH projects every volatile field into a serialized form schema for the browser (the host-side `plainSchema` does `new z(schema.toJSON())` and then `form.toJSON()` again); once the callback is revived through `new Function` it no longer carries `toJSON`, so the second serialization drops it entirely, the browser decode reports `callback is not a function`, that namespace snapshot never reaches ready, and the page becomes read-only.
@@ -74,7 +74,7 @@ The following issues were fixed in v0.3.1, and v0.3.2 retains those fixes. This 
 - **Fix 3 (template spacing)**: `row` nodes in the templates no longer carry `gap`. GenUI's `row` schema accepts only `items`/`wrap`/`spacer` and fixes row spacing at 12px (`--dsl-g-gap-md`; only `col` supports `gap`), so the previous `gap: 8` was silently ignored and produced an unknown-field warning. The settings-page preview now matches GenUI too: `row`/`grid` are fixed at 12px, `col` reads its own `gap`, and the spec root `gap` defaults to 16px.
 - **Regression test**: the test calls `@deepseek-ai/dsh-settings`' own `volatileForm` / `projectForm` / `plainConfig` to reproduce the host projection, then decodes it the way the browser does and asserts that decoding succeeds; it also walks every built-in template and asserts that no `row` node carries a `gap`.
 
-Installations still running a version from before the fix need a plugin upgrade (v0.3.2 below is recommended), followed by restarting `dsh web` / the desktop app and a browser hard refresh; settings changes themselves still take effect immediately with no new conversation required.
+Installations still running a version from before the fix need a plugin upgrade (v0.3.4 below is recommended), followed by restarting `dsh web` / the desktop app and a browser hard refresh; settings changes themselves still take effect immediately with no new conversation required.
 
 ## Installation (download from the Release)
 
@@ -88,40 +88,40 @@ dsh plugin --profile web add @changfenhuang/dsh-genui
 
 ### 2. Install dsh-status-card
 
-Download [dsh-status-card-0.3.2.tgz](https://github.com/liqiming-whu/dsh-status-card/releases/download/v0.3.2/dsh-status-card-0.3.2.tgz) from [Release v0.3.2](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.2), then install it from the download directory:
+Download [dsh-status-card-0.3.4.tgz](https://github.com/liqiming-whu/dsh-status-card/releases/download/v0.3.4/dsh-status-card-0.3.4.tgz) from [Release v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4), then install it from the download directory:
 
 ```sh
-dsh plugin --profile web add ./dsh-status-card-0.3.2.tgz
+dsh plugin --profile web add ./dsh-status-card-0.3.4.tgz
 ```
 
 The desktop app uses the profile name `desktop` (`web` for `dsh web`). In both the GenUI and status-card installation commands above, replace `--profile` to match how you run DSH, and enable both plugins in that same profile.
 
-You can also build from the `v0.3.2` tag's source. The tgz produced by `pnpm pack` is not guaranteed to be byte-identical to the Release asset: checkout line-ending settings, Node/pnpm versions, and platforms can affect the result. The earlier byte-for-byte re-verification of v0.3.1 is not a validation result for v0.3.2.
+You can also build from the `v0.3.4` tag's source. The tgz produced by `pnpm pack` is not guaranteed to be byte-identical to the Release asset: checkout line-ending settings, Node/pnpm versions, and platforms can affect the result.
 
 ```sh
 git clone https://github.com/liqiming-whu/dsh-status-card.git
 cd dsh-status-card
-git checkout v0.3.2
+git checkout v0.3.4
 pnpm install
 pnpm pack
-dsh plugin --profile web add ./dsh-status-card-0.3.2.tgz
+dsh plugin --profile web add ./dsh-status-card-0.3.4.tgz
 ```
 
 Restart `dsh web` or the desktop app after installation and hard-refresh the browser page.
 
 ## Historical versions
 
-`v0.3.1` is the historical version targeting DSH `0.2.0-rc.2` and includes the settings-page fixes described above; earlier versions such as `v0.2.1` also remain in the repository. Install `v0.3.2` as the current recommendation. Consult [Releases](https://github.com/liqiming-whu/dsh-status-card/releases) for the historical assets actually available.
+`v0.3.1` is the historical version targeting DSH `0.2.0-rc.2` and includes the settings-page fixes described above; earlier versions such as `v0.2.1` also remain in the repository. Consult [Releases](https://github.com/liqiming-whu/dsh-status-card/releases) for the historical assets actually available.
 
 ## Usage
 
-Open **Settings → Status Card** to enable the card, change its title, select template A–F, edit strict custom GenUI JSON, and inspect the live preview before saving.
+Open **Settings → Status Card** to enable the card, choose its language and template, or edit custom inline GenUI JSON. Click **Save title** after editing the title; save an empty title to restore the default. The preview marks unsaved drafts. Custom JSON must pass basic structural checks before saving; GenUI still handles chat rendering.
 
-The browser reads `navigator.languages` (falling back to `navigator.language`) and writes the detected locale to the plugin Config. Preferred languages beginning with `zh` select Chinese; every other language selects English. The settings UI switches immediately, and the matching system prompt and templates are used for subsequent model requests.
+Browser language changes the settings interface only. The saved **Card language** controls the preview, built-in template language, and injected prompt. Opening settings does not overwrite it.
 
 The Client uses ConfigForms from `@deepseek-ai/dsh-client-ui-settings/client` and retrieves the form through `ctx.configForms.get('status-card')`. Settings are persisted in the profile patch by plugin entry id, not in an independent Settings namespace.
 
-**Settings changes and synchronized browser-locale changes take effect immediately on subsequent model requests, including in existing conversations; no new conversation is required.** Installing the plugin still requires restarting `dsh web` or the desktop app and hard-refreshing the browser. Previously generated replies are not changed retroactively.
+**Saved settings take effect on subsequent model requests, including in existing conversations; no new conversation is required.** Installing the plugin still requires restarting `dsh web` or the desktop app and hard-refreshing the browser. Previously generated replies are not changed retroactively.
 
 ## Injection design
 

@@ -21,7 +21,7 @@ assert.equal(pkg.dsh.client.inject.includes('@omdsh-dev/dsh-genui'), false)
 const clientSource = await fs.readFile(new URL('../src/client/index.tsx', import.meta.url), 'utf8')
 assert.ok(!clientSource.includes("dsh-genui/client'"), 'forbidden cross-plugin client value import')
 assert.ok(clientSource.includes('navigator?.languages'))
-assert.ok(clientSource.includes("scope.set('locale', browserLocale)"))
+assert.ok(!clientSource.includes("scope.set('locale', browserLocale)"), 'opening settings must not overwrite the saved card locale')
 // The local preview must match GenUI's row semantics, which ignore `gap`.
 const previewSource = await fs.readFile(new URL('../src/client/preview.tsx', import.meta.url), 'utf8')
 const rowLine = previewSource.split('\n').find(line => line.includes("if (type === 'row')"))
@@ -99,9 +99,27 @@ vm.runInNewContext(bundle, {
   TextEncoder,
 })
 assert.equal(loaded.id, pkg.name)
+// Minimal hook adapter for driving the compiled settings handlers without
+// depending on a browser or renderer. JSX uses React's real element factory.
+let nextHook = 0
+const hooks = []
+const react = {
+  ...require('react'),
+  useMemo: create => create(),
+  useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
+  useState(initial) {
+    const key = nextHook++
+    if (!(key in hooks)) hooks[key] = initial
+    return [hooks[key], (next) => { hooks[key] = next }]
+  },
+  useRef(initial) {
+    const key = nextHook++
+    return hooks[key] ??= { current: initial }
+  },
+}
 const client = loaded.factory(id => {
   assert.ok(id === 'react' || id.startsWith('react/'), `cross-plugin runtime import: ${id}`)
-  return require(id)
+  return id === 'react' ? react : require(id)
 })
 assert.deepEqual(Array.from(client.inject), ['slots', 'configForms'])
 // Regression: an undecoded snapshot (status !== 'ready') must still leave the
@@ -119,7 +137,18 @@ assert.equal(
   client.settingsViewState({ status: 'ready', writable: true, value: { enabled: false, locale: 'en', cardTitle: 'X', template: 'f', customTemplate: '{}' } }).settings.template,
   'f',
 )
-const scope = {}
+let snapshot = { status: 'ready', writable: true, value: { ...value, template: 'custom' } }
+let accept = true
+const writes = []
+const scope = {
+  subscribe() { return () => {} },
+  getSnapshot() { return snapshot },
+  async set(key, next) {
+    writes.push([key, next])
+    if (accept) snapshot = { ...snapshot, value: { ...snapshot.value, [key]: next } }
+    return accept
+  },
+}
 let registered
 let component
 let watchDisposer
@@ -144,5 +173,73 @@ assert.equal(registered.inject().scope, scope)
 assert.equal(registered.inject().browserLocale, 'en')
 assert.equal(typeof component, 'function')
 assert.equal(typeof watchDisposer, 'function')
+const render = () => {
+  nextHook = 0
+  return component(registered.inject())
+}
+function* descendants(node) {
+  if (Array.isArray(node)) {
+    for (const child of node) yield* descendants(child)
+  } else if (node && typeof node === 'object' && node.props) {
+    yield node
+    yield* descendants(node.props.children)
+  }
+}
+function propsFor(tree, match) {
+  const node = [...descendants(tree)].find(match)
+  assert.ok(node, `missing control: ${match}`)
+  return node.props
+}
+const titleInput = tree => propsFor(tree, node => node.type === 'input' && 'maxLength' in node.props)
+const localeSelect = tree => propsFor(tree, node => node.type === 'select' && ['zh', 'en'].includes(node.props.value))
+const button = (tree, label) => propsFor(tree, node => node.type === 'button' && node.props.children === label)
+const preview = tree => propsFor(tree, node => node.props['aria-label'] && node.props.children?.props?.spec).children.props.spec
+const settle = () => new Promise(resolve => setImmediate(resolve))
+let tree = render()
+assert.equal(localeSelect(tree).value, 'zh', 'English client must not change saved card language')
+assert.deepEqual(writes, [], 'mounting settings must not write anything')
+titleInput(tree).onChange({ target: { value: '' } })
+tree = render()
+assert.equal(titleInput(tree).value, '')
+assert.equal(preview(tree).title, 'AI 状态')
+titleInput(tree).onChange({ target: { value: 'Work ' } })
+tree = render()
+assert.equal(titleInput(tree).value, 'Work ', 'typing must preserve a trailing space')
+assert.equal(preview(tree).title, 'Work')
+assert.deepEqual(writes, [], 'draft preview must not persist')
+titleInput(tree).onChange({ target: { value: 'Work status' } })
+accept = false
+button(render(), 'Save title').onClick()
+await settle()
+tree = render()
+assert.equal(titleInput(tree).value, 'Work status', 'a refused write must not discard the draft')
+assert.ok([...descendants(tree)].some(node => node.props.role === 'alert'))
+assert.equal(snapshot.value.cardTitle, value.cardTitle)
+accept = true
+button(tree, 'Save title').onClick()
+await settle()
+assert.deepEqual(writes.slice(-1), [['cardTitle', 'Work status']])
+tree = render()
+assert.equal(button(tree, 'Save title').disabled, true)
+localeSelect(tree).onChange({ target: { value: 'en' } })
+await settle()
+assert.deepEqual(writes.slice(-1), [['locale', 'en']])
+tree = render()
+assert.equal(localeSelect(tree).value, 'en')
+assert.match(JSON.stringify(preview(tree)), /My Status/)
+const textarea = tree => propsFor(tree, node => node.type === 'textarea')
+textarea(tree).onChange({ target: { value: '{"items":[{}]}' } })
+tree = render()
+assert.equal(button(tree, 'Save custom template').disabled, true)
+assert.ok([...descendants(tree)].some(node => node.props.role === 'alert'))
+const validCustom = '{"items":[{"type":"text","content":"Ready"}]}'
+textarea(tree).onChange({ target: { value: validCustom } })
+tree = render()
+assert.equal(preview(tree).items[0].content, 'Ready')
+assert.notEqual(snapshot.value.customTemplate, validCustom)
+button(tree, 'Save custom template').onClick()
+await settle()
+assert.deepEqual(writes.slice(-1), [['customTemplate', validCustom]])
+assert.equal(button(render(), 'Save custom template').disabled, true)
 watchDisposer()
 console.log('DSH 0.2 bilingual live settings and browser bundle tests passed')

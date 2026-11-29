@@ -3,7 +3,7 @@ import type { AssembleContext } from '@deepseek-ai/dsh-system-prompt'
 import '@deepseek-ai/dsh-system-prompt'
 import z from '@deepseek-ai/schemastery'
 import '@deepseek-ai/dsh-settings'
-import { createBootstrapSpec, createTemplateSpec, defaultCardTitle, DEFAULT_CUSTOM_TEMPLATE, localizeDefaultTitle, LOCALES, TEMPLATE_IDS, type Locale, type TemplateId } from './templates.ts'
+import { createBootstrapSpec, createTemplateSpec, defaultCardTitle, DEFAULT_CUSTOM_TEMPLATE, LOCALES, resolveCardTitle, TEMPLATE_IDS, type Locale, type TemplateId } from './templates.ts'
 
 export const name = 'status-card'
 export const inject = ['systemPrompt']
@@ -53,15 +53,10 @@ export function readSettings(entry: Config): StatusCardSettings {
   }
 }
 
-function sanitizeTitle(value: string, locale: Locale): string {
-  const sanitized = value.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
-  return localizeDefaultTitle(sanitized || defaultCardTitle(locale), locale)
-}
-
 export function buildStatusCardInstruction(settings: StatusCardSettings): string {
   if (!settings.enabled) return ''
   const locale = settings.locale ?? 'zh'
-  const title = sanitizeTitle(settings.cardTitle, locale)
+  const title = resolveCardTitle(settings.cardTitle, locale)
   let spec
   try {
     spec = createTemplateSpec(settings.template, title, settings.customTemplate, locale)
@@ -79,6 +74,9 @@ export function buildStatusCardInstruction(settings: StatusCardSettings): string
     'Use suitable emoji as icons, and dynamically adjust status text, progress values, and the short message to match the current task. Keep the card polished, concise, and compact.',
     'All visible text in the status card must be in English. Do not explain the card protocol or wrap the dsh-ui fence inside another code block. Use this specification as the reference:',
   ]
+  rules.splice(-1, 0, locale === 'zh'
+    ? '请保留所选模板的根标题、组件布局和视觉样式，只按任务更新状态内容；不要另换成简化模板。用户明确要求纯文字时不输出卡片。'
+    : 'Keep the selected template’s root title, component layout, and visual style; update the state content rather than switching to a simpler template. Omit the card if the user explicitly requests plain text.')
   if (settings.template === 'd' || settings.template === 'f') {
     rules.splice(-1, 0, locale === 'zh'
       ? '参考规格中的数值与命令仅为排版示例。延迟、分支、测试结果、改动行数等须有本次任务的观测依据；没有数据时写“未测”或“—”，并省略趋势线，不要虚构运行记录。'

@@ -42,11 +42,11 @@ The instruction requires a strict inline `dsh-ui` fence and emoji icons. Renderi
 
 GenUI's `row` schema accepts only `items`, `wrap` and `spacer`, and its renderer never reads `node.gap`: the row gap is fixed at 12px by `--dsl-g-gap-md`. Only `col` supports `gap` (`src/client/blocks/render-node.tsx` applies it as an inline style), and `grid` is fixed at 12px as well. The spec root's own `gap` **is** supported (`GenuiBlock.tsx` reads `spec.gap ?? 16`). A `gap` on a `row` is therefore silently dropped and raises an unknown-field warning, which is why no built-in template may carry one; the local preview mirrors the same semantics so it cannot overstate the spacing. The template test walks every built-in template in both locales and fails on a `row` gap, so this cannot be reintroduced quietly.
 
-## Browser locale synchronization
+## Settings language and card language
 
-The browser client resolves its preferred language from the first non-empty `navigator.languages` entry, with `navigator.language` as fallback. Values beginning with `zh` map to `zh`; every other value maps to `en`. The client writes only this normalized locale through the plugin Config form. Host prompt assembly reads the current locale through the volatile field getter and selects a fully localized instruction and built-in template without adding conversation events. Locale synchronization takes effect on subsequent model requests without requiring a new conversation.
+The browser preference localizes the settings interface only. Opening settings must never write `locale`; the explicit Card language selector writes the existing volatile `locale` field. Host assembly and settings preview both use that saved locale. Upgrades preserve existing settings without a migration.
 
-Default titles (`AI 状态` / `AI Status`) follow the detected locale, while any genuinely custom title remains unchanged. Custom JSON remains user-owned; only the shipped default custom template is localized automatically.
+Default titles (`AI 状态` / `AI Status`) follow the card locale, while custom titles remain unchanged. Empty titles select the locale default. Title and custom JSON inputs retain local drafts until a successful save; preview and Host share title normalization and custom-template structural checks. GenUI owns the full component schema. Only the shipped default custom template is localized automatically.
 
 ## Verification
 

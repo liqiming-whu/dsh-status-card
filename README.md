@@ -16,7 +16,7 @@
 - 内置六款模板：A 软萌活力、B 极简专注、C 专业工作、D 星舰科技、E 温暖陪伴、F 开发者终端。
 - 支持启用开关、自定义卡片标题和自定义 GenUI JSON 模板。
 - 设置页提供实时卡片预览和自定义模板校验。
-- 自动检测浏览器首选语言：首选语言以 `zh` 开头时，设置界面、内置模板和系统提示注入使用中文；其他语言统一使用英文。
+- 设置界面随浏览器显示中文或英文，卡片语言可单独设置。
 - 自定义模板限制为 64 KiB，必须包含非空 `items` 数组。
 
 ## 六款模板预览
@@ -44,7 +44,7 @@
 
 ## 前置要求
 
-- 已安装 DSH 0.2.x 运行时，其相关 `@deepseek-ai/dsh-*` 包须满足 `>=0.2.0-rc.2 <0.3.0-0`（包含 `0.2.0-rc.2` 与 `0.2.1-rc.2`）；这是 v0.3.2 的依赖声明范围，验证边界见下文。
+- 已安装 DSH 0.2.x 运行时，其相关 `@deepseek-ai/dsh-*` 包须满足 `>=0.2.0-rc.2 <0.3.0-0`（包含 `0.2.0-rc.2` 与 `0.2.1-rc.2`）；这是插件的依赖声明范围，验证边界见下文。
 - Node.js 满足 `^22.19.0 || >=24.0.0`，`pnpm` 满足 `>=11.7.0 <12` 且可从终端运行（项目指定 `pnpm@11.19.0`）。
 - 在实际运行的 profile（`dsh web` 为 `web`，桌面应用为 `desktop`）中单独安装并启用与该 DSH 运行时匹配的 `@changfenhuang/dsh-genui`。代码仓库为 [omdsh-dev/dsh-genui](https://github.com/omdsh-dev/dsh-genui)，**dsh-market 插件市场** 中的包名为 `@changfenhuang/dsh-genui`。此前本机记录的 **0.11.3** 仅为历史安装版本，不代表它已在所有 DSH 0.2.x 宿主上验证通过。
 
@@ -54,7 +54,7 @@
 
 ## 兼容性与版本状态
 
-当前推荐版本为已发布的 **v0.3.2**：[Release v0.3.2](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.2) 于 2026-10-20 发布，提供 `dsh-status-card-0.3.2.tgz`。该 Release 未提供 `dsh-status-card.tgz` 别名，请使用版本化附件。
+推荐安装 **v0.3.4**：[Release v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4) 提供 `dsh-status-card-0.3.4.tgz`，修复语言、标题和自定义模板的保存体验。
 
 - **依赖声明**：相关 DSH peerDependencies 已扩展为 `>=0.2.0-rc.2 <0.3.0-0`，并移除了已撤销的 `@deepseek-ai/dsh-client-ui-slots` peerDependency。其他 peer 要求仍包括 `@deepseek-ai/cordis ~4.0.4`、`@deepseek-ai/schemastery ~3.18.4` 和 `react ^18.0.0 || ^19.0.0`，完整配置见 [package.json](./package.json)。
 - **本地验证**：Release 说明记录 TypeScript 检查与全部本地测试在 DSH **0.2.1-rc.2** 开发依赖下通过；此前 v0.3.1 的本机迁移目标为 **0.2.0-rc.2**。
@@ -64,7 +64,7 @@
 
 ## 历史修复（v0.3.1）：设置页只读
 
-以下问题已在 v0.3.1 修复，v0.3.2 保留这些修复；这是历史问题说明，并非最新版已知问题清单。
+以下问题已在 v0.3.1 修复，后续版本保留这些修复；这是历史问题说明，并非最新版已知问题清单。
 
 - **症状**：安装后设置页的“启用回复状态卡片”复选框和模板下拉框全部灰显、无法操作。
 - **根因**：`customTemplate` 之前用了 `z.transform`。DSH 会把每个 volatile 字段投影成序列化表单 schema 交给浏览器（宿主侧 `plainSchema` 会先 `new z(schema.toJSON())` 再重新 `form.toJSON()`）；回调函数经 `new Function` 复活后不再带 `toJSON`，第二次序列化时被整体丢弃，浏览器解码报 `callback is not a function`，该命名空间快照永远到不了 ready，页面就成了只读。
@@ -74,7 +74,7 @@
 - **修复三（模板间距）**：模板里 `row` 节点不再携带 `gap`。GenUI 的 `row` schema 只接受 `items`/`wrap`/`spacer`，行间距固定为 12px（`--dsl-g-gap-md`，只有 `col` 支持 `gap`），此前的 `gap: 8` 被静默忽略并产生未知字段提示。设置页的本地预览也改为与 GenUI 一致：`row`/`grid` 固定 12px，`col` 读取自身 `gap`，spec 根节点的 `gap` 默认 16px。
 - **回归测试**：测试会调用 `@deepseek-ai/dsh-settings` 自己的 `volatileForm`/`projectForm`/`plainConfig` 复现宿主投影，再按浏览器方式解码，断言解码成功；同时遍历全部内置模板断言没有任何 `row` 节点带 `gap`。
 
-仍使用修复前版本的安装需要升级插件（推荐下文的 v0.3.2），并重启 `dsh web` / 桌面应用 + 浏览器硬刷新；设置项本身的修改仍然即时生效、无需新建会话。
+仍使用修复前版本的安装需要升级插件（推荐下文的 v0.3.4），并重启 `dsh web` / 桌面应用 + 浏览器硬刷新；设置项本身的修改仍然即时生效、无需新建会话。
 
 ## 安装（推荐从 Release 下载）
 
@@ -88,46 +88,46 @@ dsh plugin --profile web add @changfenhuang/dsh-genui
 
 ### 2. 安装状态卡片插件
 
-从 [Release v0.3.2](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.2) 下载 [dsh-status-card-0.3.2.tgz](https://github.com/liqiming-whu/dsh-status-card/releases/download/v0.3.2/dsh-status-card-0.3.2.tgz) 后，在下载目录中安装：
+从 [Release v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4) 下载 [dsh-status-card-0.3.4.tgz](https://github.com/liqiming-whu/dsh-status-card/releases/download/v0.3.4/dsh-status-card-0.3.4.tgz) 后，在下载目录中安装：
 
 ```sh
-dsh plugin --profile web add ./dsh-status-card-0.3.2.tgz
+dsh plugin --profile web add ./dsh-status-card-0.3.4.tgz
 ```
 
 桌面应用使用的 profile 名是 `desktop`（`dsh web` 为 `web`），上述 GenUI 和状态卡片两条安装命令都须按实际运行方式替换 `--profile`，并在同一 profile 中启用这两个插件。
 
-也可以从 `v0.3.2` 标签的源码自行打包。`pnpm pack` 产出的 tgz 不保证与 Release 附件逐字节相同；检出换行设置、Node/pnpm 版本及平台均可能影响打包结果。此前针对 v0.3.1 的字节一致性复验不作为 v0.3.2 的验证结论。
+也可以从 `v0.3.4` 标签的源码自行打包。`pnpm pack` 产出的 tgz 不保证与 Release 附件逐字节相同；检出换行设置、Node/pnpm 版本及平台均可能影响打包结果。
 
 ```sh
 git clone https://github.com/liqiming-whu/dsh-status-card.git
 cd dsh-status-card
-git checkout v0.3.2
+git checkout v0.3.4
 pnpm install
 pnpm pack
-dsh plugin --profile web add ./dsh-status-card-0.3.2.tgz
+dsh plugin --profile web add ./dsh-status-card-0.3.4.tgz
 ```
 
 安装完成后重启 `dsh web` 或桌面应用，并在浏览器中硬刷新页面。
 
 ## 历史版本
 
-`v0.3.1` 是面向 DSH `0.2.0-rc.2` 的历史版本，包含上述设置页修复；`v0.2.1` 等更早版本也保留在仓库中。当前推荐安装 `v0.3.2`，历史发布资产请以 [Releases](https://github.com/liqiming-whu/dsh-status-card/releases) 页面实际列出的版本为准。
+`v0.3.1` 是面向 DSH `0.2.0-rc.2` 的历史版本，包含上述设置页修复；`v0.2.1` 等更早版本也保留在仓库中。历史发布资产请以 [Releases](https://github.com/liqiming-whu/dsh-status-card/releases) 页面实际列出的版本为准。
 
 ## 使用
 
 打开 **设置 → 状态卡片**：
 
 1. 启用或关闭回复状态卡片。
-2. 修改卡片标题。
-3. 从模板库选择 A–F。
-4. 选择“自定义模板”以编辑严格的 GenUI JSON。
-5. 在设置页查看实时预览，校验通过后保存。
+2. 选择卡片语言。此项控制预览、内置模板和注入提示，设置页本身仍随浏览器语言显示。
+3. 修改标题后点“保存标题”；留空保存可恢复当前卡片语言的默认标题。
+4. 选择内置模板，或在“自定义模板”中编辑内联 GenUI JSON。
+5. 预览会标记未保存的草稿。基本结构校验通过后，点击“保存自定义模板”。聊天中的实际渲染仍由 GenUI 负责。
 
-浏览器端会读取 `navigator.languages`（并以 `navigator.language` 作为回退），把检测结果写入插件 Config：首选语言以 `zh` 开头时使用中文，否则使用英文。设置页会立即按浏览器语言显示，对应语言的系统提示和模板将在后续模型请求中使用。
+打开设置页不会改写已有卡片语言。
 
 Client 使用来自 `@deepseek-ai/dsh-client-ui-settings/client` 的 ConfigForms 接口，通过 `ctx.configForms.get('status-card')` 获取配置表单。设置按插件 entry id 持久化到 profile patch，不再使用独立 Settings 命名空间。
 
-**修改设置或同步浏览器语言后，会在后续模型请求中即时生效，包括已有会话；无需新建会话。** 安装插件仍需重启 `dsh web` 或桌面应用并硬刷新浏览器；已生成的回复不会被追溯修改。
+**保存设置后，会在后续模型请求中即时生效，包括已有会话；无需新建会话。** 安装插件仍需重启 `dsh web` 或桌面应用并硬刷新浏览器；已生成的回复不会被追溯修改。
 
 ## 注入机制
 
