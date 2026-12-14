@@ -1,6 +1,6 @@
 {
   "name": "dsh-status-card",
-  "version": "0.3.4",
+  "version": "0.4.0",
   "description": "Inject a configurable dsh-ui status card instruction before every DSH agent reply",
   "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "genui", "status-card"],
   "repository": { "type": "git", "url": "git+https://github.com/liqiming-whu/dsh-status-card.git" },
@@ -35,31 +35,37 @@
     "prepack": "pnpm run build"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.0.4",
-    "@deepseek-ai/dsh-client-ui-settings": ">=0.2.0-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-client-ui-renderer": ">=0.2.0-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-settings": ">=0.2.0-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-system-prompt": ">=0.2.0-rc.2 <0.3.0-0",
-    "@deepseek-ai/schemastery": "~3.18.4",
-    "react": "^18.0.0 || ^19.0.0"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-client-ui-settings": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-settings": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-system-prompt": "^0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "~3.20.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "~4.0.4",
-    "@deepseek-ai/cordis-plugin-loader": "~1.0.5",
-    "@deepseek-ai/dsh-client-ui-settings": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-client-ui-renderer": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-settings": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-system-prompt": "0.2.1-rc.2",
-    "@deepseek-ai/schemastery": "~3.18.4",
-    "@types/node": "^22.0.0",
-    "@types/react": "^18.3.0",
-    "react": "18.3.1",
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/cordis-plugin-loader": "~1.2.0",
+    "@deepseek-ai/dsh-client-ui-settings": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-data": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-projection": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-settings": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "~3.20.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsdown": "^0.15.0",
     "typescript": "^5.7.0"
   },
   "packageManager": "pnpm@11.19.0",
   "engines": {
-    "node": "^22.19.0 || >=24.0.0",
+    "dsh": "^0.3.0-rc.1",
+    "node": "^24.22.3 || >=26.13.1",
     "pnpm": ">=11.7.0 <12"
   },
   "license": "MIT"

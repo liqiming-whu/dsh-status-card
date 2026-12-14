@@ -7,7 +7,7 @@ import { createBootstrapSpec, createTemplateSpec, defaultCardTitle, DEFAULT_CUST
 
 export const name = 'status-card'
 export const inject = ['systemPrompt']
-// Settings in DSH 0.2 are addressed by the profile entry id.
+// DSH addresses settings by the profile entry id.
 export const SETTINGS_NAMESPACE = 'status-card'
 
 export interface StatusCardSettings {

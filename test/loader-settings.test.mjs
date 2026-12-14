@@ -6,7 +6,8 @@ import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import SettingsForms from '@deepseek-ai/dsh-settings'
 import z from '@deepseek-ai/schemastery'
-import { SystemPrompt, renderPrompt } from '@deepseek-ai/dsh-system-prompt'
+import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
+import { mountPromptService } from './prompt-service.mjs'
 import * as statusCard from '../lib/index.js'
 
 // Follow dsh-environment-context's real Loader/Settings integration path.
@@ -16,7 +17,7 @@ import * as statusCard from '../lib/index.js'
 const home = await fs.mkdtemp(join(tmpdir(), 'status-card-settings-'))
 const ctx = new Context()
 try {
-  await ctx.plugin(SystemPrompt, { includeHarnessIdentity: false })
+  await mountPromptService(ctx)
   ctx.effect(() => ctx.systemPrompt.section({ name: 'placement-boundary', order: 85, text: 'PLACEMENT_BOUNDARY' }))
   ctx.provide('profileContext', { home, name: 'test-profile', dir: home, installAnchor: home })
   await ctx.plugin(Loader)
@@ -43,7 +44,7 @@ try {
   await ctx.loader.await()
   const entry = ctx.loader.resolve(entryId)
   const fiber = entry.fiber
-  const liveConfig = fiber.config
+  const liveConfig = fiber.effectiveConfig
   const refs = Object.fromEntries(Object.keys(initialSettings).map(key => [key, liveConfig[key]]))
   const volatileCommits = []
   fiber.ctx.on('loader/volatile-update', paths => volatileCommits.push(paths.map(path => path.join('.')).sort()))
@@ -95,15 +96,15 @@ try {
     assert.equal(volatileCommits.length, commitsBefore + 1)
     assert.deepEqual(volatileCommits.at(-1), Object.keys(patch).sort())
     assert.equal(entry.fiber, fiber, 'volatile saves retain the running fiber')
-    assert.equal(fiber.config, liveConfig, 'volatile saves retain the Config object')
+    assert.equal(fiber.effectiveConfig, liveConfig, 'volatile saves retain the Config object')
     for (const [key, ref] of Object.entries(refs)) {
-      assert.equal(fiber.config[key], ref, `${key} reference must be updated in place`)
+      assert.equal(fiber.effectiveConfig[key], ref, `${key} reference must be updated in place`)
       assert.equal(ref.get(), expected[key], `${key} live value must match Settings`)
     }
     assert.deepEqual(descriptor().value, expected)
     assert.equal(descriptor().autoGenerate, false)
     assert.equal(entry.options.config.sectionOrder, 73, 'Settings preserves ordinary config')
-    assert.equal(fiber.config.sectionOrder, 73)
+    assert.equal(fiber.effectiveConfig.sectionOrder, 73)
     assert.equal(pluginApplies, 1, 'no plugin reapplication on a volatile save')
     assert.equal(pluginDisposals, 0, 'no plugin teardown on a volatile save')
     return result
@@ -149,7 +150,7 @@ try {
   assert.equal(pluginApplies, 1)
   assert.equal(pluginDisposals, 0)
   assert.equal(entry.fiber, fiber)
-  assert.deepEqual(statusCard.readSettings(fiber.config), expected)
+  assert.deepEqual(statusCard.readSettings(fiber.effectiveConfig), expected)
   await assemble(expected)
 
   // Ordinary Loader edits do reapply the plugin and update placement. This

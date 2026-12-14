@@ -44,23 +44,17 @@ Preview values are layout examples, not measured telemetry. Preset IDs A–F, th
 
 ## Requirements
 
-- A DSH 0.2.x runtime whose relevant `@deepseek-ai/dsh-*` packages satisfy `>=0.2.0-rc.2 <0.3.0-0` (including `0.2.0-rc.2` and `0.2.1-rc.2`). This is the plugin's declared dependency range; see the validation limits below.
-- Node.js satisfying `^22.19.0 || >=24.0.0` and `pnpm` satisfying `>=11.7.0 <12` available on `PATH` (the project specifies `pnpm@11.19.0`).
-- A runtime-compatible version of `@changfenhuang/dsh-genui` separately installed and enabled in the profile you actually run (`web` for `dsh web`, `desktop` for the desktop app). Its source repository is [omdsh-dev/dsh-genui](https://github.com/omdsh-dev/dsh-genui); its package name in the **dsh-market plugin marketplace** is `@changfenhuang/dsh-genui`. The previously recorded local version **0.11.3** is historical installation information, not evidence of validation across all DSH 0.2.x hosts.
+- **Status Card 0.4.0** targets **DSH 0.3.0-rc.1** (`^0.3.0-rc.1`), Cordis 4.2 and the host's React 19. On compatible DSH 0.2.x hosts, stay on [v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4).
+- For source builds, use Node.js `^24.22.3 || >=26.13.1` and pnpm `>=11.7.0 <12` (the project pins `pnpm@11.19.0`).
+- To render cards in chat, install and enable a compatible [@changfenhuang/dsh-genui](https://github.com/omdsh-dev/dsh-genui) in the same profile.
 
 This plugin's `dsh.client.inject` declares `@changfenhuang/dsh-genui`, `@deepseek-ai/dsh-client-ui-settings`, and `@deepseek-ai/dsh-client-ui-renderer`. GenUI is not automatically fetched as a pnpm dependency; it remains a separate runtime prerequisite for rendering status-card fences.
 
-> Without GenUI, the status-card formatting instruction is still injected, but `dsh-ui` fences in the conversation cannot render. Install and enable a GenUI version compatible with the current runtime first.
+> **RC1:** GenUI 0.18.0 excludes DSH 0.3.0-rc.1 in `engines.dsh`. Without a compatible GenUI, local previews and prompt injection still work, but chat shows `dsh-ui` code blocks instead of cards. You can disable the card in settings until a compatible renderer is enabled.
 
 ## Compatibility and release status
 
-The recommended version is **v0.3.4**: [Release v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4) provides `dsh-status-card-0.3.4.tgz` and fixes how card language, titles, and custom templates are saved.
-
-- **Declared dependencies**: relevant DSH peerDependencies now use `>=0.2.0-rc.2 <0.3.0-0`, and the removed `@deepseek-ai/dsh-client-ui-slots` peerDependency has been dropped. Other peer requirements remain `@deepseek-ai/cordis ~4.0.4`, `@deepseek-ai/schemastery ~3.18.4`, and `react ^18.0.0 || ^19.0.0`; see [package.json](./package.json) for the full configuration.
-- **Local validation**: the Release notes record passing TypeScript checks and all local tests against DSH **0.2.1-rc.2** devDependencies. The earlier v0.3.1 local migration targeted **0.2.0-rc.2**.
-- **Real-host validation**: the declared range and local test results do not establish end-to-end validation across all DSH host configurations or guarantee compatibility for every DSH/GenUI combination.
-
-The current version continues to use Config fields and ConfigForms rather than the old Settings API. GenUI must still be installed and enabled separately.
+0.4.0 preserves the `status-card` entry, language, title and custom template. `pnpm run check` uses the RC1 SDK to exercise prompt assembly, settings, preview and templates. Verify chat rendering separately; a local preview does not exercise GenUI.
 
 ## Historical fix (v0.3.1): read-only settings page
 
@@ -74,13 +68,11 @@ The following issues were fixed in v0.3.1, and later releases retain those fixes
 - **Fix 3 (template spacing)**: `row` nodes in the templates no longer carry `gap`. GenUI's `row` schema accepts only `items`/`wrap`/`spacer` and fixes row spacing at 12px (`--dsl-g-gap-md`; only `col` supports `gap`), so the previous `gap: 8` was silently ignored and produced an unknown-field warning. The settings-page preview now matches GenUI too: `row`/`grid` are fixed at 12px, `col` reads its own `gap`, and the spec root `gap` defaults to 16px.
 - **Regression test**: the test calls `@deepseek-ai/dsh-settings`' own `volatileForm` / `projectForm` / `plainConfig` to reproduce the host projection, then decodes it the way the browser does and asserts that decoding succeeds; it also walks every built-in template and asserts that no `row` node carries a `gap`.
 
-Installations still running a version from before the fix need a plugin upgrade (v0.3.4 below is recommended), followed by restarting `dsh web` / the desktop app and a browser hard refresh; settings changes themselves still take effect immediately with no new conversation required.
-
-## Installation (download from the Release)
+## Installation
 
 ### 1. Install GenUI
 
-Open the **dsh-market plugin marketplace** and install the package name `@changfenhuang/dsh-genui`; alternatively, use the command line:
+Check the GenUI version in the marketplace or on npm against your DSH runtime. Only use this command when the default npm version is compatible:
 
 ```sh
 dsh plugin --profile web add @changfenhuang/dsh-genui
@@ -88,24 +80,13 @@ dsh plugin --profile web add @changfenhuang/dsh-genui
 
 ### 2. Install dsh-status-card
 
-Download [dsh-status-card-0.3.4.tgz](https://github.com/liqiming-whu/dsh-status-card/releases/download/v0.3.4/dsh-status-card-0.3.4.tgz) from [Release v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4), then install it from the download directory:
+Choose a matching tarball from [Releases](https://github.com/liqiming-whu/dsh-status-card/releases) or build one from source as described below. From the tarball directory, run:
 
 ```sh
-dsh plugin --profile web add ./dsh-status-card-0.3.4.tgz
+dsh plugin --profile web add ./dsh-status-card-0.4.0.tgz
 ```
 
-The desktop app uses the profile name `desktop` (`web` for `dsh web`). In both the GenUI and status-card installation commands above, replace `--profile` to match how you run DSH, and enable both plugins in that same profile.
-
-You can also build from the `v0.3.4` tag's source. The tgz produced by `pnpm pack` is not guaranteed to be byte-identical to the Release asset: checkout line-ending settings, Node/pnpm versions, and platforms can affect the result.
-
-```sh
-git clone https://github.com/liqiming-whu/dsh-status-card.git
-cd dsh-status-card
-git checkout v0.3.4
-pnpm install
-pnpm pack
-dsh plugin --profile web add ./dsh-status-card-0.3.4.tgz
-```
+For Desktop, fully quit the app and replace `--profile web` with `--profile desktop` in both commands. Enable both plugins in the same profile.
 
 Restart `dsh web` or the desktop app after installation and hard-refresh the browser page.
 
@@ -127,12 +108,6 @@ The Client uses ConfigForms from `@deepseek-ai/dsh-client-ui-settings/client` an
 
 The plugin registers a system-prompt section through `ctx.systemPrompt.section()`. Every user-setting field in Config is marked `.volatile()`. During each prompt assembly, the Host reads current values through `entry.field.get()` (`field` stands for the relevant setting field) and builds the status-card instruction instead of caching an installation-time configuration snapshot. `sectionOrder` remains a plain number rather than a volatile setting field.
 
-### 0.2.0-rc.2 API migration
-
-- Remove the old `installSettingsSection`, `settingsNamespace`, and `settingsScope`; manage settings through Config / ConfigForms.
-- Replace the old `dsh-client-runtime` / `web-react` usage: the Client Context type comes from `@deepseek-ai/cordis` (peer `~4.0.4`), and the type-only import `import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'` provides slots Service declaration augmentation. Do not use a side-effect import, which would leave a prohibited cross-plugin runtime require in the browser bundle.
-- The `ConfigForm` type comes from `@deepseek-ai/dsh-client-ui-settings/client`. The migration originally targeted `0.2.0-rc.2`; v0.3.2 uses the DSH peer range `>=0.2.0-rc.2 <0.3.0-0` and pins the corresponding devDependencies to `0.2.1-rc.2`.
-
 It does not call `agent.inject()`, register `systemPrompt.context()`, or append `user/message` / `assistant/message` events, so the formatting instruction does not accumulate in conversation history.
 
 ## Development and tests
@@ -140,7 +115,7 @@ It does not call `agent.inject()`, register `systemPrompt.context()`, or append 
 ```sh
 git clone https://github.com/liqiming-whu/dsh-status-card.git
 cd dsh-status-card
-pnpm install
+pnpm install --frozen-lockfile
 pnpm run check
 pnpm pack
 ```

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import { Context } from '@deepseek-ai/cordis'
-import { SystemPrompt, renderPrompt } from '@deepseek-ai/dsh-system-prompt'
+import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
+import { mountPromptService } from './prompt-service.mjs'
 import { apply, Config, readSettings, buildStatusCardInstruction, DEFAULT_CUSTOM_TEMPLATE, detectPreferredLocale, parseCustomTemplate } from '../lib/index.js'
 
 const config = { enabled: true, locale: 'zh', cardTitle: 'Agent 状态', template: 'bootstrap', customTemplate: DEFAULT_CUSTOM_TEMPLATE, sectionOrder: 90 }
@@ -104,7 +105,7 @@ assert.equal(disposed, true)
 
 // Exercise the current DSH prompt service, not only a structural mock.
 const ctx = new Context()
-await ctx.plugin(SystemPrompt, { includeHarnessIdentity: false })
+await mountPromptService(ctx)
 const pluginFiber = await ctx.plugin({ name: 'status-card-test', inject: ['systemPrompt'], apply: pluginCtx => apply(pluginCtx, refs) })
 const assembly = await ctx.systemPrompt.assemble()
 assert.equal(assembly.contexts.length, 0)

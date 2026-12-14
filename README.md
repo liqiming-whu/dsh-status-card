@@ -44,23 +44,17 @@
 
 ## 前置要求
 
-- 已安装 DSH 0.2.x 运行时，其相关 `@deepseek-ai/dsh-*` 包须满足 `>=0.2.0-rc.2 <0.3.0-0`（包含 `0.2.0-rc.2` 与 `0.2.1-rc.2`）；这是插件的依赖声明范围，验证边界见下文。
-- Node.js 满足 `^22.19.0 || >=24.0.0`，`pnpm` 满足 `>=11.7.0 <12` 且可从终端运行（项目指定 `pnpm@11.19.0`）。
-- 在实际运行的 profile（`dsh web` 为 `web`，桌面应用为 `desktop`）中单独安装并启用与该 DSH 运行时匹配的 `@changfenhuang/dsh-genui`。代码仓库为 [omdsh-dev/dsh-genui](https://github.com/omdsh-dev/dsh-genui)，**dsh-market 插件市场** 中的包名为 `@changfenhuang/dsh-genui`。此前本机记录的 **0.11.3** 仅为历史安装版本，不代表它已在所有 DSH 0.2.x 宿主上验证通过。
+- **状态卡 0.4.0** 面向 **DSH 0.3.0-rc.1**（`^0.3.0-rc.1`），使用 Cordis 4.2 和宿主提供的 React 19。DSH 0.2.x 用户请保留与宿主匹配的 [v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4)。
+- 源码构建使用 Node.js `^24.22.3 || >=26.13.1` 和 pnpm `>=11.7.0 <12`（项目指定 `pnpm@11.19.0`）。
+- 聊天渲染需要在同一 profile 单独启用与宿主匹配的 [@changfenhuang/dsh-genui](https://github.com/omdsh-dev/dsh-genui)。
 
 本插件的 `dsh.client.inject` 声明了 `@changfenhuang/dsh-genui`、`@deepseek-ai/dsh-client-ui-settings` 和 `@deepseek-ai/dsh-client-ui-renderer`。GenUI 不会作为 pnpm 依赖自动拉取，仍是渲染状态卡片所需的独立前置插件。
 
-> 如果 GenUI 未安装，状态卡片格式指令仍会注入，但聊天中的 `dsh-ui` 围栏不会被渲染。请先安装并启用与当前运行时兼容的 GenUI。
+> **RC1 注意：** GenUI 0.18.0 的 `engines.dsh` 不包含 DSH 0.3.0-rc.1。没有兼容的 GenUI 时，设置页仍可本地预览，格式指令仍会注入，但聊天会显示 `dsh-ui` 代码块而非卡片。可先在设置中关闭卡片，待兼容的渲染器启用后再打开。
 
 ## 兼容性与版本状态
 
-推荐安装 **v0.3.4**：[Release v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4) 提供 `dsh-status-card-0.3.4.tgz`，修复语言、标题和自定义模板的保存体验。
-
-- **依赖声明**：相关 DSH peerDependencies 已扩展为 `>=0.2.0-rc.2 <0.3.0-0`，并移除了已撤销的 `@deepseek-ai/dsh-client-ui-slots` peerDependency。其他 peer 要求仍包括 `@deepseek-ai/cordis ~4.0.4`、`@deepseek-ai/schemastery ~3.18.4` 和 `react ^18.0.0 || ^19.0.0`，完整配置见 [package.json](./package.json)。
-- **本地验证**：Release 说明记录 TypeScript 检查与全部本地测试在 DSH **0.2.1-rc.2** 开发依赖下通过；此前 v0.3.1 的本机迁移目标为 **0.2.0-rc.2**。
-- **真实宿主验证**：上述依赖范围与本地测试结果不等同于所有 DSH 宿主配置均已完成端到端验证，也不保证所有 DSH 与 GenUI 组合都兼容。
-
-当前版本继续使用 Config 字段与 ConfigForms 接口，不支持旧 Settings API；GenUI 仍须单独安装并启用。
+0.4.0 沿用 `status-card` 条目和原有设置，不需要迁移标题、语言或自定义模板。`pnpm run check` 使用 RC1 SDK 验证提示词组装、设置读写、预览和模板；聊天渲染需另行验证，不能以本地预览代替。
 
 ## 历史修复（v0.3.1）：设置页只读
 
@@ -74,13 +68,11 @@
 - **修复三（模板间距）**：模板里 `row` 节点不再携带 `gap`。GenUI 的 `row` schema 只接受 `items`/`wrap`/`spacer`，行间距固定为 12px（`--dsl-g-gap-md`，只有 `col` 支持 `gap`），此前的 `gap: 8` 被静默忽略并产生未知字段提示。设置页的本地预览也改为与 GenUI 一致：`row`/`grid` 固定 12px，`col` 读取自身 `gap`，spec 根节点的 `gap` 默认 16px。
 - **回归测试**：测试会调用 `@deepseek-ai/dsh-settings` 自己的 `volatileForm`/`projectForm`/`plainConfig` 复现宿主投影，再按浏览器方式解码，断言解码成功；同时遍历全部内置模板断言没有任何 `row` 节点带 `gap`。
 
-仍使用修复前版本的安装需要升级插件（推荐下文的 v0.3.4），并重启 `dsh web` / 桌面应用 + 浏览器硬刷新；设置项本身的修改仍然即时生效、无需新建会话。
-
-## 安装（推荐从 Release 下载）
+## 安装
 
 ### 1. 安装 GenUI
 
-可以直接打开 **dsh-market 插件市场**，安装包名 `@changfenhuang/dsh-genui`；也可以使用命令行：
+先确认插件市场或 npm 上的 GenUI 版本支持当前 DSH。下方命令仅适用于 npm 默认版本已兼容的情况：
 
 ```sh
 dsh plugin --profile web add @changfenhuang/dsh-genui
@@ -88,24 +80,13 @@ dsh plugin --profile web add @changfenhuang/dsh-genui
 
 ### 2. 安装状态卡片插件
 
-从 [Release v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4) 下载 [dsh-status-card-0.3.4.tgz](https://github.com/liqiming-whu/dsh-status-card/releases/download/v0.3.4/dsh-status-card-0.3.4.tgz) 后，在下载目录中安装：
+从 [Releases](https://github.com/liqiming-whu/dsh-status-card/releases) 选择与宿主匹配的安装包，或按下方开发步骤从源码打包。在安装包所在目录执行：
 
 ```sh
-dsh plugin --profile web add ./dsh-status-card-0.3.4.tgz
+dsh plugin --profile web add ./dsh-status-card-0.4.0.tgz
 ```
 
-桌面应用使用的 profile 名是 `desktop`（`dsh web` 为 `web`），上述 GenUI 和状态卡片两条安装命令都须按实际运行方式替换 `--profile`，并在同一 profile 中启用这两个插件。
-
-也可以从 `v0.3.4` 标签的源码自行打包。`pnpm pack` 产出的 tgz 不保证与 Release 附件逐字节相同；检出换行设置、Node/pnpm 版本及平台均可能影响打包结果。
-
-```sh
-git clone https://github.com/liqiming-whu/dsh-status-card.git
-cd dsh-status-card
-git checkout v0.3.4
-pnpm install
-pnpm pack
-dsh plugin --profile web add ./dsh-status-card-0.3.4.tgz
-```
+桌面应用用户请先完全退出应用，将两条命令的 `--profile web` 改为 `--profile desktop`。在同一 profile 中启用这两个插件。
 
 安装完成后重启 `dsh web` 或桌面应用，并在浏览器中硬刷新页面。
 
@@ -133,12 +114,6 @@ Client 使用来自 `@deepseek-ai/dsh-client-ui-settings/client` 的 ConfigForms
 
 插件通过 `ctx.systemPrompt.section()` 注册系统提示段。Config 中每个用户设置字段均标记 `.volatile()`；Host 在每次 prompt 组装时通过 `entry.field.get()` 读取当前字段值（`field` 表示相应设置字段），再生成状态卡片指令，不缓存安装时的配置快照。`sectionOrder` 仍为普通 number，而非 volatile 设置字段。
 
-### 0.2.0-rc.2 API 迁移
-
-- 移除旧 `installSettingsSection`、`settingsNamespace` 和 `settingsScope`，设置统一由 Config / ConfigForms 管理。
-- 不再使用旧 `dsh-client-runtime` / `web-react`：Client Context 类型来自 `@deepseek-ai/cordis`（peer `~4.0.4`），slots Service 声明增强通过仅类型导入 `import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'` 建立，不使用副作用导入，以避免浏览器 bundle 留下禁止的跨插件运行时 require。
-- `ConfigForm` 类型来自 `@deepseek-ai/dsh-client-ui-settings/client`；迁移最初针对 `0.2.0-rc.2`，v0.3.2 的相关 DSH peer 范围为 `>=0.2.0-rc.2 <0.3.0-0`，开发依赖固定为 `0.2.1-rc.2`。
-
 插件不调用 `agent.inject()`、不注册 `systemPrompt.context()`，也不追加 `user/message` 或 `assistant/message`，因此状态卡片格式指令不会积累进对话历史。
 
 ## 开发与测试
@@ -146,7 +121,7 @@ Client 使用来自 `@deepseek-ai/dsh-client-ui-settings/client` 的 ConfigForms
 ```sh
 git clone https://github.com/liqiming-whu/dsh-status-card.git
 cd dsh-status-card
-pnpm install
+pnpm install --frozen-lockfile
 pnpm run check
 pnpm pack
 ```

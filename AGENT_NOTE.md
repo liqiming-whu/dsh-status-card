@@ -2,7 +2,11 @@
 
 ## Compatibility and release status
 
-The migration targets the locally installed DSH **0.2.0-rc.2** only. Plugin **0.3.1** is committed, tagged `v0.3.1`, and published as a GitHub Release whose assets are `dsh-status-card-0.3.1.tgz` and the same-bytes alias `dsh-status-card.tgz`. Building from source requires `git checkout v0.3.1` first — the default branch moves on — and is the **same source**, not a byte-identical rebuild: `pnpm pack` output depends on checkout settings, and with `core.autocrlf` in effect (effective `true` on this machine) the tracked text files are converted to CRLF at checkout. `lib/**` was byte-identical only in that re-verification under the same toolchain; do not read it as a cross-Node/pnpm-version or cross-platform guarantee. The released asset was verified byte-for-byte against the tag blobs: 23 tracked files identical, 4 `lib/**` build outputs absent from the tag, and `package.json` differing only by `pnpm pack` normalization (drops `prepare` and `packageManager`). Historical Git tags include `v0.2.1`, which is not the recommendation for this runtime. The desktop app's profile is `desktop`, `dsh web` uses `web`.
+Plugin **0.4.0** targets DSH **0.3.0-rc.1**, Cordis 4.2 and React 19. Keep the DSH development packages pinned to the baseline and align the DSH peers with `engines.dsh`. For prompt tests, mount session data and projections before SystemPrompt. Inspect live volatile references on `fiber.effectiveConfig`, not the raw input `fiber.config`.
+
+### Historical release (DSH 0.2.0-rc.2)
+
+Plugin **0.3.1** is committed, tagged `v0.3.1`, and published as a GitHub Release whose assets are `dsh-status-card-0.3.1.tgz` and the same-bytes alias `dsh-status-card.tgz`. Building from source requires `git checkout v0.3.1` first — the default branch moves on — and is the **same source**, not a byte-identical rebuild: `pnpm pack` output depends on checkout settings, and with `core.autocrlf` in effect (effective `true` on this machine) the tracked text files are converted to CRLF at checkout. `lib/**` was byte-identical only in that re-verification under the same toolchain; do not read it as a cross-Node/pnpm-version or cross-platform guarantee. The released asset was verified byte-for-byte against the tag blobs: 23 tracked files identical, 4 `lib/**` build outputs absent from the tag, and `package.json` differing only by `pnpm pack` normalization (drops `prepare` and `packageManager`). Historical Git tags include `v0.2.1`, which is not the recommendation for this runtime. The desktop app's profile is `desktop`, `dsh web` uses `web`.
 
 Installing the plugin still requires reinstalling it (the Release asset, or `pnpm pack` from source) and restarting `dsh web` / the desktop app plus a hard browser refresh. Editing settings does not require restarting or creating a new conversation.
 
@@ -18,7 +22,7 @@ Mark every user-setting field in Config with `.volatile()`. The Host must call `
 
 The Client obtains the form through `ctx.configForms.get('status-card')`; the ConfigForms API and `ConfigForm` type come from `@deepseek-ai/dsh-client-ui-settings/client`. Persist changes in the profile patch by plugin entry id. Saved settings take effect on subsequent model requests, including in existing conversations; previously generated replies are not rewritten.
 
-Do not use the old `dsh-client-runtime` / `web-react` imports. Import the Client Context type from `@deepseek-ai/cordis` (peer `~4.0.4`) and use the type-only import `import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'` to provide slots Service declaration augmentation. Do not use a side-effect import: it leaves a prohibited cross-plugin runtime require in the browser bundle. Corresponding DSH dependencies are pinned to exact version `0.2.0-rc.2`.
+Do not use the old `dsh-client-runtime` / `web-react` imports. Import the Client Context type from `@deepseek-ai/cordis` and use the type-only import `import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'` to provide slots Service declaration augmentation. Do not use a side-effect import: it leaves a prohibited cross-plugin runtime require in the browser bundle.
 
 ## 0.3.1 fix: read-only settings page
 
@@ -36,7 +40,7 @@ Regression test: call `@deepseek-ai/dsh-settings`' own `volatileForm` / `project
 
 ## Rendering
 
-The instruction requires a strict inline `dsh-ui` fence and emoji icons. Rendering is provided by `@changfenhuang/dsh-genui` (version **0.11.3** as actually installed locally; the source repository is still `omdsh-dev/dsh-genui`), which must be separately installed and enabled with a version compatible with the runtime. That package name comes from the package actually installed in the local profile, and `dsh.client.inject` has been synchronized to it. It remains a required runtime prerequisite, not an automatically installed pnpm dependency. The local settings preview must not import GenUI client values across plugin boundaries.
+The instruction requires a strict inline `dsh-ui` fence and emoji icons. Chat rendering requires `@changfenhuang/dsh-genui` (source: `omdsh-dev/dsh-genui`) installed and enabled separately in the same profile. `dsh.client.inject` orders loading when present; it does not install GenUI. Its 0.18.0 release excludes DSH 0.3.0-rc.1. Do not import GenUI client values across plugin boundaries or treat local settings preview as proof of chat rendering.
 
 ### Template nodes must stay inside GenUI's schema
 

@@ -29,6 +29,8 @@ assert.ok(rowLine, 'preview row branch is missing')
 assert.ok(!rowLine.includes('node.gap'), 'preview must not read a row gap: GenUI ignores it')
 
 const bundle = await fs.readFile(new URL('../lib/client.cjs', import.meta.url), 'utf8')
+const clientTypes = await fs.readFile(new URL('../lib/client.d.cts', import.meta.url), 'utf8')
+assert.doesNotMatch(clientTypes, /__ModuleLoader__|return module\.exports/, 'the factory wrapper belongs only in JavaScript')
 for (const expected of [
   'settings.section',
   '状态卡片',
@@ -56,12 +58,13 @@ assert.ok(!host.includes('settingsNamespace('))
 assert.ok(host.includes('locale: z.union([...LOCALES])'))
 assert.ok(!clientSource.includes('settingsScope'))
 assert.ok(!clientSource.includes('as never'))
+assert.equal(pkg.engines.dsh, '^0.3.0-rc.1')
 for (const [name, version] of Object.entries(pkg.peerDependencies)) {
-  if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(version, '>=0.2.0-rc.2 <0.3.0-0')
+  if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(version, pkg.engines.dsh, name)
   assert.ok(!['@deepseek-ai/dsh-client-runtime', '@deepseek-ai/dsh-client-web-react'].includes(name))
 }
 for (const [name, version] of Object.entries(pkg.devDependencies)) {
-  if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(version, '0.2.1-rc.2')
+  if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(version, '0.3.0-rc.1', name)
   assert.ok(!['@deepseek-ai/dsh-client-runtime', '@deepseek-ai/dsh-client-web-react'].includes(name))
 }
 
@@ -242,4 +245,4 @@ await settle()
 assert.deepEqual(writes.slice(-1), [['customTemplate', validCustom]])
 assert.equal(button(render(), 'Save custom template').disabled, true)
 watchDisposer()
-console.log('DSH 0.2 bilingual live settings and browser bundle tests passed')
+console.log('DSH bilingual live settings and browser bundle tests passed')
