@@ -44,17 +44,17 @@
 
 ## 前置要求
 
-- **状态卡 0.4.0** 面向 **DSH 0.3.0-rc.1**（`^0.3.0-rc.1`），使用 Cordis 4.2 和宿主提供的 React 19。DSH 0.2.x 用户请保留与宿主匹配的 [v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4)。
+- **状态卡 0.4.1** 要求 DSH `>=0.4.0-rc.2`，使用 Cordis 4.3 和宿主提供的 React 19。DSH 0.3 用户请保留 [v0.4.0](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.4.0)，DSH 0.2.x 用户请保留与宿主匹配的 [v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4)。
 - 源码构建使用 Node.js `^24.22.3 || >=26.13.1` 和 pnpm `>=11.7.0 <12`（项目指定 `pnpm@11.19.0`）。
 - 聊天渲染需要在同一 profile 单独启用与宿主匹配的 [@changfenhuang/dsh-genui](https://github.com/omdsh-dev/dsh-genui)。
 
 本插件的 `dsh.client.inject` 声明了 `@changfenhuang/dsh-genui`、`@deepseek-ai/dsh-client-ui-settings` 和 `@deepseek-ai/dsh-client-ui-renderer`。GenUI 不会作为 pnpm 依赖自动拉取，仍是渲染状态卡片所需的独立前置插件。
 
-> **RC1 注意：** GenUI 0.18.0 的 `engines.dsh` 不包含 DSH 0.3.0-rc.1。没有兼容的 GenUI 时，设置页仍可本地预览，格式指令仍会注入，但聊天会显示 `dsh-ui` 代码块而非卡片。可先在设置中关闭卡片，待兼容的渲染器启用后再打开。
+> 没有兼容的 GenUI 时，设置页仍可本地预览，格式指令仍会注入，但聊天会显示 `dsh-ui` 代码块而非卡片。可先在设置中关闭卡片，待兼容的渲染器启用后再打开。
 
 ## 兼容性与版本状态
 
-0.4.0 沿用 `status-card` 条目和原有设置，不需要迁移标题、语言或自定义模板。`pnpm run check` 使用 RC1 SDK 验证提示词组装、设置读写、预览和模板；聊天渲染需另行验证，不能以本地预览代替。
+0.4.1 沿用 `status-card` 条目和原有设置，不需要迁移标题、语言或自定义模板。`pnpm run check` 使用 DSH 0.4.0-rc.2 SDK 验证提示词组装、设置读写、预览和模板；聊天渲染需另行验证，不能以本地预览代替。
 
 ## 历史修复（v0.3.1）：设置页只读
 
@@ -80,10 +80,10 @@ dsh plugin --profile web add @changfenhuang/dsh-genui
 
 ### 2. 安装状态卡片插件
 
-从 [Releases](https://github.com/liqiming-whu/dsh-status-card/releases) 选择与宿主匹配的安装包，或按下方开发步骤从源码打包。在安装包所在目录执行：
+复制 [dsh-status-card-0.4.1.tgz](https://github.com/liqiming-whu/dsh-status-card/releases/download/v0.4.1/dsh-status-card-0.4.1.tgz) 的链接，粘贴到 DSH「插件 → 添加插件」。也可下载后在安装包所在目录执行：
 
 ```sh
-dsh plugin --profile web add ./dsh-status-card-0.4.0.tgz
+dsh plugin --profile web add ./dsh-status-card-0.4.1.tgz
 ```
 
 桌面应用用户请先完全退出应用，将两条命令的 `--profile web` 改为 `--profile desktop`。在同一 profile 中启用这两个插件。

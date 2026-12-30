@@ -58,13 +58,13 @@ assert.ok(!host.includes('settingsNamespace('))
 assert.ok(host.includes('locale: z.union([...LOCALES])'))
 assert.ok(!clientSource.includes('settingsScope'))
 assert.ok(!clientSource.includes('as never'))
-assert.equal(pkg.engines.dsh, '^0.3.0-rc.1')
+assert.equal(pkg.engines.dsh, '>=0.4.0-rc.2')
 for (const [name, version] of Object.entries(pkg.peerDependencies)) {
   if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(version, pkg.engines.dsh, name)
   assert.ok(!['@deepseek-ai/dsh-client-runtime', '@deepseek-ai/dsh-client-web-react'].includes(name))
 }
 for (const [name, version] of Object.entries(pkg.devDependencies)) {
-  if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(version, '0.3.0-rc.1', name)
+  if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(version, '0.4.0-rc.2', name)
   assert.ok(!['@deepseek-ai/dsh-client-runtime', '@deepseek-ai/dsh-client-web-react'].includes(name))
 }
 

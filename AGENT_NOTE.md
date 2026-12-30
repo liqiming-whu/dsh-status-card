@@ -2,7 +2,7 @@
 
 ## Compatibility and release status
 
-Plugin **0.4.0** targets DSH **0.3.0-rc.1**, Cordis 4.2 and React 19. Keep the DSH development packages pinned to the baseline and align the DSH peers with `engines.dsh`. For prompt tests, mount session data and projections before SystemPrompt. Inspect live volatile references on `fiber.effectiveConfig`, not the raw input `fiber.config`.
+Plugin **0.4.1** requires DSH `>=0.4.0-rc.2` and uses Cordis 4.3 and React 19. Keep the DSH development packages pinned to the baseline and align the DSH peers with `engines.dsh`. For prompt tests, mount session data and projections before SystemPrompt. Inspect live volatile references on `fiber.effectiveConfig`, not the raw input `fiber.config`.
 
 ### Historical release (DSH 0.2.0-rc.2)
 
@@ -40,7 +40,7 @@ Regression test: call `@deepseek-ai/dsh-settings`' own `volatileForm` / `project
 
 ## Rendering
 
-The instruction requires a strict inline `dsh-ui` fence and emoji icons. Chat rendering requires `@changfenhuang/dsh-genui` (source: `omdsh-dev/dsh-genui`) installed and enabled separately in the same profile. `dsh.client.inject` orders loading when present; it does not install GenUI. Its 0.18.0 release excludes DSH 0.3.0-rc.1. Do not import GenUI client values across plugin boundaries or treat local settings preview as proof of chat rendering.
+The instruction requires a strict inline `dsh-ui` fence and emoji icons. Chat rendering requires `@changfenhuang/dsh-genui` (source: `omdsh-dev/dsh-genui`) installed and enabled separately in the same profile. `dsh.client.inject` orders loading when present; it does not install GenUI. Do not import GenUI client values across plugin boundaries or treat local settings preview as proof of chat rendering.
 
 ### Template nodes must stay inside GenUI's schema
 

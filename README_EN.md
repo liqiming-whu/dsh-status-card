@@ -44,17 +44,17 @@ Preview values are layout examples, not measured telemetry. Preset IDs A–F, th
 
 ## Requirements
 
-- **Status Card 0.4.0** targets **DSH 0.3.0-rc.1** (`^0.3.0-rc.1`), Cordis 4.2 and the host's React 19. On compatible DSH 0.2.x hosts, stay on [v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4).
+- **Status Card 0.4.1** requires DSH `>=0.4.0-rc.2` and uses Cordis 4.3 and the host's React 19. On DSH 0.3, stay on [v0.4.0](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.4.0). On compatible DSH 0.2.x hosts, stay on [v0.3.4](https://github.com/liqiming-whu/dsh-status-card/releases/tag/v0.3.4).
 - For source builds, use Node.js `^24.22.3 || >=26.13.1` and pnpm `>=11.7.0 <12` (the project pins `pnpm@11.19.0`).
 - To render cards in chat, install and enable a compatible [@changfenhuang/dsh-genui](https://github.com/omdsh-dev/dsh-genui) in the same profile.
 
 This plugin's `dsh.client.inject` declares `@changfenhuang/dsh-genui`, `@deepseek-ai/dsh-client-ui-settings`, and `@deepseek-ai/dsh-client-ui-renderer`. GenUI is not automatically fetched as a pnpm dependency; it remains a separate runtime prerequisite for rendering status-card fences.
 
-> **RC1:** GenUI 0.18.0 excludes DSH 0.3.0-rc.1 in `engines.dsh`. Without a compatible GenUI, local previews and prompt injection still work, but chat shows `dsh-ui` code blocks instead of cards. You can disable the card in settings until a compatible renderer is enabled.
+> Without a compatible GenUI, local previews and prompt injection still work, but chat shows `dsh-ui` code blocks instead of cards. You can disable the card in settings until a compatible renderer is enabled.
 
 ## Compatibility and release status
 
-0.4.0 preserves the `status-card` entry, language, title and custom template. `pnpm run check` uses the RC1 SDK to exercise prompt assembly, settings, preview and templates. Verify chat rendering separately; a local preview does not exercise GenUI.
+0.4.1 preserves the `status-card` entry, language, title and custom template. `pnpm run check` uses the DSH 0.4.0-rc.2 SDK to exercise prompt assembly, settings, preview and templates. Verify chat rendering separately; a local preview does not exercise GenUI.
 
 ## Historical fix (v0.3.1): read-only settings page
 
@@ -80,10 +80,10 @@ dsh plugin --profile web add @changfenhuang/dsh-genui
 
 ### 2. Install dsh-status-card
 
-Choose a matching tarball from [Releases](https://github.com/liqiming-whu/dsh-status-card/releases) or build one from source as described below. From the tarball directory, run:
+Copy the link to [dsh-status-card-0.4.1.tgz](https://github.com/liqiming-whu/dsh-status-card/releases/download/v0.4.1/dsh-status-card-0.4.1.tgz) into **Plugins → Add plugin**. Alternatively, download the tarball and run this in its directory:
 
 ```sh
-dsh plugin --profile web add ./dsh-status-card-0.4.0.tgz
+dsh plugin --profile web add ./dsh-status-card-0.4.1.tgz
 ```
 
 For Desktop, fully quit the app and replace `--profile web` with `--profile desktop` in both commands. Enable both plugins in the same profile.
